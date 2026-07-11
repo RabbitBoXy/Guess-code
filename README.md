@@ -1,4 +1,4 @@
-# 🎯 Guess_code
+# 🎯 Guess-code
 
 Игра на логику! Угадайте 4-значный код за 9 попыток.
 
@@ -10,7 +10,7 @@
    - 🟡 Желтый - цифра есть, но не на своём месте
 
 ## 🚀 Играть
-[Играть](https://rabbitboxy.github.io/Guess_code/)
+[Играть](https://rabbitboxy.github.io/Guess-code/)
 
 ## 🛠 Технологии
 - HTML
