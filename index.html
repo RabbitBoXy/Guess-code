@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Угадай код</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #1a1a2e;
+            color: #e6e6e6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            width: 100%;
+            background-color: #16213e;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #4cc9f0;
+            margin-top: 0;
+            font-size: 2.5rem;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        
+        .game-description {
+            background-color: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            border-left: 5px solid #4cc9f0;
+        }
+        
+        .game-description h3 {
+            margin-top: 0;
+            color: #4cc9f0;
+        }
+        
+        .attempts-counter {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 20px;
+            background-color: #0f3460;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .code-display {
+            font-size: 1.8rem;
+            letter-spacing: 10px;
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            margin: 20px 0;
+            font-weight: bold;
+            color: #f72585;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 25px 0;
+        }
+        
+        .number-buttons {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+        
+        .number-btn {
+            background-color: #4361ee;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .number-btn:hover {
+            background-color: #3a56d4;
+            transform: scale(1.05);
+        }
+        
+        .number-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .number-btn.selected {
+            background-color: #f72585;
+            box-shadow: 0 0 10px rgba(247, 37, 133, 0.7);
+        }
+        
+        .control-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        
+        .control-btn {
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        #submit-btn {
+            background-color: #4cc9f0;
+            color: #1a1a2e;
+        }
+        
+        #submit-btn:hover:not(:disabled) {
+            background-color: #3ab4d8;
+        }
+        
+        #submit-btn:disabled {
+            background-color: #555;
+            cursor: not-allowed;
+        }
+        
+        #reset-btn {
+            background-color: #f72585;
+            color: white;
+        }
+        
+        #reset-btn:hover {
+            background-color: #e01e75;
+        }
+        
+        .attempts-history {
+            margin-top: 30px;
+        }
+        
+        .attempts-history h3 {
+            color: #4cc9f0;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .attempt-list {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .attempt-item {
+            background-color: #0f3460;
+            margin-bottom: 10px;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid #4361ee;
+        }
+        
+        .attempt-number {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #4cc9f0;
+        }
+        
+        .attempt-code {
+            font-size: 1.5rem;
+            letter-spacing: 5px;
+            font-weight: bold;
+        }
+        
+        .attempt-hint {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .hint-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .hint-circle {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            flex-shrink: 0;            
+        }
+        
+        .correct-position {
+            background-color: #4CAF50;
+        }
+        
+        .correct-number {
+            background-color: #FFC107;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+            margin-top: 20px;
+            display: none;
+        }
+        
+        .success {
+            background-color: rgba(76, 175, 80, 0.2);
+            color: #4CAF50;
+            border: 2px solid #4CAF50;
+            display: block;
+        }
+        
+        .error {
+            background-color: rgba(244, 67, 54, 0.2);
+            color: #f44336;
+            border: 2px solid #f44336;
+            display: block;
+        }
+        
+        .hint-explanation {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .number-buttons {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .attempt-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            
+            .hint-explanation {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Угадай код</h1>
+        
+        <div class="game-description">
+            <h3>Правила игры:</h3>
+            <p>Компьютер загадал 4-значный код из неповторяющихся цифр (1-9). У вас есть 9 попыток, чтобы его угадать. В каждой попытке вы выбираете 4 разные цифры. После каждой попытки вы получите подсказки:</p>
+            <div class="hint-explanation">
+                <div class="hint-item">
+                    <div class="hint-circle correct-position"></div>
+                    <span> Цифра на правильной позиции</span>
+                </div>
+                <div class="hint-item">
+                    <div class="hint-circle correct-number"></div>
+                    <span> Цифра есть в коде, но на другой позиции</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ИЗМЕНЕННЫЙ БЛОК - только номер попытки -->
+        <div class="attempts-counter">
+            <div class="attempts-used">
+                <strong>Попытка: <span id="attempt-number">1</span> из 9</strong>
+            </div>
+        </div>
+        
+        <div class="code-display" id="current-guess">Выберите 4 цифры</div>
+        
+        <div class="input-section">
+            <div class="number-buttons" id="number-buttons">
+                <!-- Цифры будут добавлены через JavaScript -->
+            </div>
+            
+            <div class="control-buttons">
+                <button class="control-btn" id="submit-btn" disabled>Проверить код</button>
+                <button class="control-btn" id="reset-btn">Новая игра</button>
+            </div>
+        </div>
+        
+        <div class="message" id="message"></div>
+        
+        <div class="attempts-history">
+            <h3>История попыток</h3>
+            <div class="attempt-list" id="attempt-list">
+                <!-- История попыток будет добавляться сюда -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Глобальные переменные игры
+        let secretCode = [];
+        let currentAttempt = [];
+        let attempts = [];
+        let attemptsLeft = 9;
+        let gameOver = false;
+        
+        // Элементы DOM
+        const currentGuessElement = document.getElementById('current-guess');
+        const attemptsLeftElement = document.getElementById('attempts-left');
+        const attemptNumberElement = document.getElementById('attempt-number');
+        const numberButtonsContainer = document.getElementById('number-buttons');
+        const submitButton = document.getElementById('submit-btn');
+        const resetButton = document.getElementById('reset-btn');
+        const attemptListElement = document.getElementById('attempt-list');
+        const messageElement = document.getElementById('message');
+        
+        // Инициализация игры
+        function initGame() {
+            // Генерация секретного кода
+            secretCode = generateSecretCode();
+            console.log("Секретный код (для отладки):", secretCode.join(''));
+            
+            // Сброс состояния игры
+            currentAttempt = [];
+            attempts = [];
+            attemptsLeft = 9;
+            gameOver = false;
+            
+            // Обновление интерфейса
+            updateDisplay();
+            clearMessage();
+            attemptListElement.innerHTML = '';
+            
+            // Создание кнопок с цифрами
+            createNumberButtons();
+            
+            // Установка обработчиков событий
+            submitButton.addEventListener('click', submitAttempt);
+            resetButton.addEventListener('click', initGame);
+        }
+        
+        // Генерация секретного 4-значного кода с неповторяющимися цифрами
+        function generateSecretCode() {
+            const digits = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+            const code = [];
+            
+            // Перемешиваем массив цифр
+            for (let i = digits.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [digits[i], digits[j]] = [digits[j], digits[i]];
+            }
+            
+            // Берем первые 4 цифры
+            for (let i = 0; i < 4; i++) {
+                code.push(digits[i]);
+            }
+            
+            return code;
+        }
+        
+        // Создание кнопок с цифрами
+        function createNumberButtons() {
+            numberButtonsContainer.innerHTML = '';
+            
+            for (let i = 1; i <= 9; i++) {
+                const button = document.createElement('button');
+                button.className = 'number-btn';
+                button.textContent = i;
+                button.dataset.number = i;
+
+                button.addEventListener('click', () => {
+                    if (gameOver) return;
+                    
+                    // Если цифра уже выбрана, убираем ее
+                    if (currentAttempt.includes(i)) {
+                        const index = currentAttempt.indexOf(i);
+                        currentAttempt.splice(index, 1);
+                    } 
+                    // Иначе добавляем, если меньше 4 цифр
+                    else if (currentAttempt.length < 4) {
+                        currentAttempt.push(i);
+                    }
+                    
+                    updateDisplay();
+                });
+                
+                numberButtonsContainer.appendChild(button);
+            }
+        }
+        
+        // Обновление отображения игры
+        function updateDisplay() {
+            // Обновляем отображение текущей попытки
+            if (currentAttempt.length === 0) {
+                currentGuessElement.textContent = 'Выберите 4 цифры';
+                currentGuessElement.style.color = '#f72585';
+            } else {
+                currentGuessElement.textContent = currentAttempt.join(' ');
+                currentGuessElement.style.color = '#4cc9f0';
+            }
+            
+            // Обновляем счетчики попыток
+            // attemptNumberElement - отображает номер текущей попытки
+            attemptNumberElement.textContent = attempts.length + 1;
+            
+            // Обновляем состояние кнопок с цифрами
+            document.querySelectorAll('.number-btn').forEach(button => {
+                const number = parseInt(button.dataset.number);
+                
+                if (currentAttempt.includes(number)) {
+                    button.classList.add('selected');
+                } else {
+                    button.classList.remove('selected');
+                }
+                
+                // Отключаем кнопку, если уже выбрано 4 цифры и эта цифра не выбрана
+                if (currentAttempt.length >= 4 && !currentAttempt.includes(number)) {
+                    button.disabled = true;
+                } else {
+                    button.disabled = false;
+                }
+            });
+            
+            // Активируем/деактивируем кнопку отправки
+            submitButton.disabled = currentAttempt.length !== 4 || gameOver;
+        }
+        
+        // Отправка попытки
+        function submitAttempt() {
+            if (currentAttempt.length !== 4 || gameOver) return;
+            
+            // Проверяем, что все цифры разные
+            const uniqueDigits = new Set(currentAttempt);
+            if (uniqueDigits.size !== 4) {
+                showMessage('Все цифры в попытке должны быть разными!', 'error');
+                return;
+            }
+            
+            // Создаем копию текущей попытки
+            const attempt = [...currentAttempt];
+            
+            // Вычисляем подсказки
+            const hints = calculateHints(attempt);
+            
+            // Сохраняем попытку
+            attempts.push({
+                code: attempt,
+                correctPositions: hints.correctPositions,
+                correctNumbers: hints.correctNumbers
+            });
+            
+            // Уменьшаем количество оставшихся попыток
+            attemptsLeft--;
+            
+            // Добавляем попытку в историю
+            addAttemptToHistory(attempts.length, attempt, hints.correctPositions, hints.correctNumbers);
+            
+            // Проверяем условия победы или поражения
+            if (hints.correctPositions === 4) {
+                gameOver = true;
+                showMessage(`Поздравляем! Вы угадали код ${secretCode.join('')} за ${attempts.length} попыток!`, 'success');
+                currentGuessElement.textContent = secretCode.join(' ');
+                currentGuessElement.style.color = '#4CAF50';
+            } else if (attemptsLeft === 0) {
+                gameOver = true;
+                showMessage(`Игра окончена! Секретный код был: ${secretCode.join('')}`, 'error');
+                currentGuessElement.textContent = secretCode.join(' ');
+                currentGuessElement.style.color = '#f44336';
+            }
+            
+            // Сбрасываем текущую попытку
+            currentAttempt = [];
+            
+            // Обновляем отображение
+            updateDisplay();
+        }
+        
+        // Расчет подсказок для попытки
+        function calculateHints(attempt) {
+            let correctPositions = 0;
+            let correctNumbers = 0;
+            
+            // Проверяем цифры на правильных позициях
+            for (let i = 0; i < 4; i++) {
+                if (attempt[i] === secretCode[i]) {
+                    correctPositions++;
+                }
+            }
+            
+            // Проверяем цифры, которые есть в коде, но на других позициях
+            for (let i = 0; i < 4; i++) {
+                if (attempt[i] !== secretCode[i] && secretCode.includes(attempt[i])) {
+                    correctNumbers++;
+                }
+            }
+            
+            return { correctPositions, correctNumbers };
+        }
+        
+        // Добавление попытки в историю
+        function addAttemptToHistory(attemptNumber, code, correctPositions, correctNumbers) {
+            const attemptItem = document.createElement('div');
+            attemptItem.className = 'attempt-item';
+            
+            attemptItem.innerHTML = `
+                <div class="attempt-number">Попытка ${attemptNumber}</div>
+                <div class="attempt-code">${code.join(' ')}</div>
+                <div class="attempt-hint">
+                    <div class="hint-item">
+                        <div class="hint-circle correct-position"></div>
+                        <span>${correctPositions}</span>
+                    </div>
+                    <div class="hint-item">
+                        <div class="hint-circle correct-number"></div>
+                        <span>${correctNumbers}</span>
+                    </div>
+                </div>
+            `;
+            
+            // Добавляем новую попытку в начало списка
+            attemptListElement.insertBefore(attemptItem, attemptListElement.firstChild);
+        }
+        
+        // Показать сообщение
+        function showMessage(text, type) {
+            messageElement.textContent = text;
+            messageElement.className = `message ${type}`;
+            messageElement.style.display = 'block';
+        }
+        
+        // Очистить сообщение
+        function clearMessage() {
+            messageElement.style.display = 'none';
+            messageElement.textContent = '';
+        }
+        
+        // Инициализация игры при загрузке страницы
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
